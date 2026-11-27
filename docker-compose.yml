@@ -1,0 +1,37 @@
+services:
+  s2s:
+    build:
+      context: .
+      args:
+        # where to get the sing-box binary image (ghcr.io is often blocked in Iran)
+        SINGBOX_IMAGE: ${SINGBOX_IMAGE:-ghcr.io/sagernet/sing-box:latest}
+    container_name: s2s
+    restart: unless-stopped
+    init: true
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv4.conf.all.src_valid_mark: "1"
+      net.ipv4.conf.all.rp_filter: "2"
+    volumes:
+      - ./data:/data                      # subscriptions + selected server (persist)
+      - ./wg0.conf:/config/wg0.conf:ro    # your WireGuard client config
+    environment:
+      SUB_URL: ""        # optional: subscription added automatically on first start
+      SERVER: ""         # optional: server number/name to use (else pick it with sbctl)
+    networks:
+      s2s:
+        ipv4_address: 172.30.0.2
+
+networks:
+  s2s:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-s2s
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1

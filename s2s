@@ -1,0 +1,29 @@
+#!/bin/bash
+# Helper inside the container:  docker exec -it s2s s2s <command>
+ARGS=$(cat /run/s2s/wg_args 2>/dev/null)
+
+reroute() {
+    touch /run/s2s/switching                 # tell the watchdog to wait
+    trap 'rm -f /run/s2s/switching' EXIT
+    wg_over_v2ray off
+    # shellcheck disable=SC2086
+    wg_over_v2ray on $ARGS
+}
+
+case "${1:-}" in
+  status)
+    sbctl status; echo; wg_over_v2ray status ;;
+  use)
+    # switch the V2Ray server, then re-route WireGuard to it
+    shift
+    [ -n "${1:-}" ] || { echo "usage: s2s use <number|name>"; exit 1; }
+    sbctl use "$*" || exit 1
+    reroute ;;
+  reconnect)
+    reroute ;;
+  ip)
+    curl -4 -s --max-time 15 https://api.ipify.org; echo ;;
+  *)
+    echo "usage: s2s status | use <n> | reconnect | ip"
+    echo "  servers / subscriptions: sbctl   (sbctl nodes, sbctl test, ...)" ;;
+esac

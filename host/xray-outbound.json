@@ -1,0 +1,22 @@
+{
+  "_comment": "Merge into Server A's xray config (3x-ui: Xray Configs -> Advanced). Put 'via-s2s' FIRST in outbounds so it is the default.",
+  "dns": {
+    "servers": ["1.1.1.1"],
+    "queryStrategy": "UseIPv4"
+  },
+  "outbounds": [
+    {
+      "tag": "via-s2s",
+      "protocol": "freedom",
+      "settings": { "domainStrategy": "UseIPv4" },
+      "streamSettings": { "sockopt": { "mark": 42 } }
+    },
+    { "tag": "blocked", "protocol": "blackhole" }
+  ],
+  "routing": {
+    "rules": [
+      { "type": "field", "ip": ["geoip:private", "::/0"], "outboundTag": "blocked" },
+      { "type": "field", "network": "tcp,udp", "outboundTag": "via-s2s" }
+    ]
+  }
+}

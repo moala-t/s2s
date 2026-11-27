@@ -1,0 +1,8 @@
+# secrets / local state - never commit
+wg0.conf
+data/
+.env
+*.key
+
+__pycache__/
+*.pyc

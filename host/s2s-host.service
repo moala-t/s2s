@@ -1,0 +1,11 @@
+[Unit]
+Description=Route xray traffic (mark 0x2a) into the s2s container
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/s2s-host.sh watch
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
